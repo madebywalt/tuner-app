@@ -143,7 +143,8 @@ header{position:absolute;left:0;right:0;top:0;padding:var(--top) var(--gutter) 0
 .sheet{position:fixed;z-index:21;left:0;right:0;bottom:0;max-height:82svh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--paper);color:var(--ink);
   border-radius:22px 22px 0 0;padding:10px var(--gutter) var(--bot);transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);max-width:640px;margin:0 auto;user-select:none}
 .open .scrim{opacity:1;pointer-events:auto}
-.open .sheet{transform:none}
+.sheet{visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+.open .sheet{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--ink);opacity:.2;margin:0 auto 14px}
 .sheet h2{font-weight:800;font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
 .sheet .grp{margin:18px 0 6px;opacity:.5}
@@ -191,10 +192,10 @@ header{position:absolute;left:0;right:0;top:0;padding:var(--top) var(--gutter) 0
 
   <span class="edge l" aria-hidden="true"><svg class="g" viewBox="0 0 10 16"><path d="M2.4 .4V15c3.4-1.6 6.4-3.6 6-6.2-.4-2.4-3.6-2.2-6-.2" stroke-width="1.9"/></svg></span><span class="edge r" aria-hidden="true"><svg class="g" viewBox="0 0 10 16"><path d="M3.6 2v13.4M6.6.8v13.4" stroke-width="1.5"/><path d="M1 6.6l8-1.8M1 11.2l8-1.8" stroke-width="2.3"/></svg></span>
 
-  <section class="readout" aria-live="polite">
+  <section class="readout">
     <div id="tune-read">
       <div class="big" id="note" aria-label=""></div>
-      <div class="sub mono" id="tsub"><span class="hint">Tap the red dot to listen</span></div>
+      <div class="sub mono" id="tsub" aria-hidden="true"><span class="hint">Tap the red dot to listen</span></div>
     </div>
     <div id="time-read" hidden>
       <div class="big bpmzone" id="bpm" data-hit role="slider" aria-label="Tempo" aria-valuemin="30" aria-valuemax="300" tabindex="0">120</div>
@@ -223,6 +224,7 @@ header{position:absolute;left:0;right:0;top:0;padding:var(--top) var(--gutter) 0
 
 <button id="dot" aria-label="Start listening"></button>
 <div id="msg" role="alert"></div>
+<div id="say" class="sr" role="status" aria-live="polite"></div>
 
 <div class="scrim" id="scrim"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" aria-hidden="true">

@@ -52,6 +52,8 @@ function audio() {
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC({ latencyHint: 'interactive' });
     master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+    // iOS 'interrupted' (calls, Siri): try to come back when it ends
+    ctx.onstatechange = () => { if (ctx.state === 'interrupted' && (listening || playing)) ctx.resume().catch(() => {}); };
   }
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
   return ctx;
@@ -89,12 +91,15 @@ let hist = [], lastHeard = 0, shownCents = 0, curTarget = null, heardMidi = null
 let inTune = false, nearSince = 0, lastAnalyse = 0;
 const noteEl = $('#note'), tsub = $('#tsub');
 
+let starting = 0;
 async function startListening() {
-  if (listening) return;
+  if (listening || starting) return;
+  const token = starting = Date.now();
   stopMetronome();
   session('play-and-record');
   audio();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    starting = 0;
     say(location.protocol === 'https:' || location.hostname === 'localhost'
       ? 'This browser can’t use the microphone. Try Safari or Chrome.'
       : 'The tuner needs a secure (https) link to use the microphone.');
@@ -103,11 +108,19 @@ async function startListening() {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   } catch (e) {
+    starting = 0;
     const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
     say(denied ? 'Microphone is blocked. On iPhone: Settings › Apps › Safari › Microphone › Allow, then reload.' : 'Couldn’t open the microphone (' + (e && e.name || 'error') + ').');
     return;
   }
+  if (starting !== token || mode !== 'tune' || document.visibilityState !== 'visible') {
+    stream.getTracks().forEach((t) => t.stop()); stream = null;
+    if (starting === token) starting = 0;
+    return;
+  }
+  starting = 0;
   await ctx.resume().catch(() => {});
+  stream.getAudioTracks().forEach((t) => { t.onended = () => stopListening(); });
   srcNode = ctx.createMediaStreamSource(stream);
   analyser = ctx.createAnalyser();
   setBufferSize();
@@ -125,6 +138,7 @@ function setBufferSize() {
   buf = new Float32Array(analyser.fftSize);
 }
 function stopListening() {
+  starting = 0;
   if (!listening) return;
   listening = false;
   try { stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
@@ -189,6 +203,7 @@ function render(now) {
   // in tune: inside ±3¢ for a moment, stays until it drifts past ±5¢
   if (a < 3) { if (!nearSince) nearSince = now; if (!inTune && now - nearSince > 220) inTune = true; }
   else { nearSince = 0; if (a > 5) inTune = false; }
+  if (inTune !== body.classList.contains('locked')) $('#say').textContent = inTune ? 'In tune: ' + nameOf(curTarget, flat) + octOf(curTarget) : '';
   body.classList.toggle('locked', inTune);
 
   noteEl.innerHTML = noteHTML(curTarget, flat, true);
@@ -245,6 +260,7 @@ function markString(i) {
 /* reference tone: a plucked-string voice, tuned exactly */
 let pluckWave = null;
 function pluck(m) {
+  if (!listening) session('playback');
   const c = audio();
   if (!pluckWave) {
     const N = 12, re = new Float32Array(N + 1), im = new Float32Array(N + 1);
@@ -290,11 +306,11 @@ function buildOpts() {
 let lastFocus = null;
 function openSheet() {
   buildOpts(); lastFocus = document.activeElement;
-  body.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
+  body.classList.add('open'); sheet.setAttribute('aria-hidden', 'false'); sheet.inert = false; $('.ui').inert = true;
   setTimeout(() => (opts.querySelector('.sel') || opts.querySelector('.opt')).focus({ preventScroll: true }), 60);
 }
 function closeSheet() {
-  body.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true');
+  body.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); sheet.inert = true; $('.ui').inert = false;
   if (lastFocus) lastFocus.focus({ preventScroll: true });
 }
 $('#tuning-btn').addEventListener('click', openSheet);
@@ -401,8 +417,7 @@ function animateBeat() {
 
 /* tap tempo */
 let taps = [];
-$('#tap').addEventListener('pointerdown', (ev) => {
-  ev.preventDefault();
+function tapTempo() {
   const t = performance.now();
   if (taps.length && t - taps[taps.length - 1] > 2000) taps = [];
   taps.push(t); if (taps.length > 6) taps.shift();
@@ -411,7 +426,9 @@ $('#tap').addEventListener('pointerdown', (ev) => {
     setBpm(60000 / (sum / (taps.length - 1)));
   }
   const b = $('#tap'); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 90);
-});
+}
+$('#tap').addEventListener('pointerdown', (ev) => { ev.preventDefault(); tapTempo(); });
+$('#tap').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapTempo(); } });
 $('#tap').addEventListener('click', (e) => e.preventDefault());
 
 /* hold to repeat − / + */
@@ -467,7 +484,7 @@ $('#m-tune').addEventListener('click', () => setMode('tune'));
 $('#m-time').addEventListener('click', () => setMode('time'));
 $('#dot').addEventListener('click', () => {
   msg.classList.remove('on');
-  if (mode === 'tune') { if (!listening) startListening(); }
+  if (mode === 'tune') listening ? stopListening() : startListening();
   else playing ? stopMetronome() : startMetronome();
 });
 addEventListener('keydown', (e) => {
@@ -495,6 +512,7 @@ function frame(now) {
 }
 
 /* ================= boot ================= */
+sheet.inert = true;
 setTuning(tuning);
 setA4(A4);
 setBpm(bpm);
