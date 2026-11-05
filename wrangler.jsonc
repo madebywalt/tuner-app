@@ -7,6 +7,9 @@
   "assets": {
     "directory": "./public",
     "not_found_handling": "404-page"
-  }
-  // custom domain not chosen yet (e.g. tuner.insonified.com); add "routes" at launch
+  },
+  // insonified.com is a zone in this Cloudflare account
+  "routes": [
+    { "pattern": "tuner.insonified.com", "custom_domain": true }
+  ]
 }

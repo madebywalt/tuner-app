@@ -1,0 +1,8 @@
+# Insonified Tuner
+
+> A free guitar tuner and metronome in the browser, from Insonified, a record label in Pittsburgh, PA. No account, no paywall.
+
+- Tuner: https://tuner.insonified.com/ (listens through the microphone; Standard, Drop D, E-flat, Drop C-sharp, D Standard, Drop C, DADGAD, Open G/D/E, bass, ukulele, chromatic; reference tones; adjustable A4)
+- Metronome: same page, "Time" mode (30–300 BPM, tap tempo, beats per bar)
+- Label: https://insonified.com/
+- Contact: demos@insonified.com
