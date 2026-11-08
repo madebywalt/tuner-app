@@ -421,7 +421,13 @@ function closeSheet() {
 $('#tuning-btn').addEventListener('click', openSheet);
 $('#scrim').addEventListener('click', closeSheet);
 $('#done').addEventListener('click', closeSheet);
-function setA4(v) { A4 = Math.max(415, Math.min(466, v)); store.set('a4', A4); $('#a4').textContent = A4 + ' Hz'; curTarget = null; }
+function setA4(v) { A4 = Math.max(415, Math.min(466, v)); store.set('a4', A4); $('#a4').textContent = A4 + ' Hz'; curTarget = null;
+  const tag = $('#a4tag'); tag.hidden = A4 === 440; tag.textContent = 'A = ' + A4; }
+/* hold the A = 441 tag to snap back to 440 */
+{ let t = 0, fired = false; const tag = $('#a4tag');
+  tag.addEventListener('pointerdown', (e) => { fired = false; t = setTimeout(() => { fired = true; setA4(440); tick('MEDIUM'); }, 600); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => tag.addEventListener(ev, () => clearTimeout(t)));
+  $('#tuning-btn').addEventListener('click', (e) => { if (fired) { fired = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true); }
 $('#a-minus').addEventListener('click', () => setA4(A4 - 1));
 $('#a-plus').addEventListener('click', () => setA4(A4 + 1));
 // swipe the sheet down to close
@@ -602,7 +608,7 @@ addEventListener('keydown', (e) => {
 /* phone locked or app switched: let go of the mic, stop the click */
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { stopListening(); stopMetronome(); }
-  else wakeUpdate();
+  else { wakeUpdate(); if (NATIVE && mode === 'tune') startListening(); }
 });
 
 /* ================= frame loop ================= */
@@ -674,6 +680,7 @@ requestAnimationFrame(frame);
 if (NATIVE) {
   body.classList.add('native');
   document.addEventListener('pointerdown', (e) => { if (e.target.closest('button, .opt')) tick('LIGHT'); }, { passive: true });
+  if (mode === 'tune') startListening();   // the app opens listening; no tap needed
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
