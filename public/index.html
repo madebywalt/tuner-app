@@ -142,14 +142,20 @@ header{position:absolute;left:0;right:0;top:0;padding:var(--top) var(--gutter) 0
 #scale line.mj{stroke-width:1.5}
 #scale text{fill:var(--paper);font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-anchor:middle;opacity:.6}
 .time #scale{opacity:0}
-/* cents grid: one cell = 5¢, so how far off you are can be counted at a glance */
+/* cents grid: one cell = 5¢, so how far off you are can be counted at a glance; quiet at rest, gone when in tune */
 #grid{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:opacity .3s}
-#grid .gl{stroke:var(--paper);stroke-width:1;opacity:.08}
-#grid .gl.m{opacity:.16}
-#grid .gl.mj{opacity:.28}
-#grid #band{fill:var(--paper);opacity:0;transition:opacity .25s}
-.listening #grid #band.on{opacity:.16}
-.time #grid{opacity:0}
+#grid .gl{stroke:var(--paper);stroke-width:1;opacity:.06}
+#grid .gl.m{opacity:.09}
+#grid .gl.mj{opacity:.12}
+.locked #grid,.time #grid{opacity:0}
+/* the band: Insonified red from 0 to the seam, the same on bone and black */
+#bandl{position:fixed;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .2s}
+#bandl.on,#rfl.on{opacity:1}
+#rfl{position:fixed;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .2s}
+#bandl #band{fill:var(--signal);opacity:.14}
+#bandl #bedge,#rfl #rfill{fill:var(--signal)}
+#bandl.sharp #band{opacity:.22} /* the band sits on black when sharp: stronger so it reads the same as on bone */
+.locked #bandl,.time #bandl,.locked #rfl,.time #rfl{opacity:0}
 
 .readout{position:absolute;left:0;right:0;top:calc(var(--cy) + var(--d) / 2 + 28px);text-align:center}
 .big{font-weight:800;font-size:clamp(64px,min(24vw,13svh),150px);line-height:.86;letter-spacing:-.04em;display:inline-flex;align-items:flex-start;justify-content:center;min-height:.86em;
@@ -256,6 +262,8 @@ header{position:absolute;left:0;right:0;top:0;padding:var(--top) var(--gutter) 0
 <i id="bloom"></i>
 
 
+<svg id="bandl" aria-hidden="true"></svg>
+<svg id="rfl" aria-hidden="true"></svg>
 <div class="ui">
   <svg id="grid" aria-hidden="true"></svg>
   <canvas id="rings" aria-hidden="true"></canvas>
