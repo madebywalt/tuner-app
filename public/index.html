@@ -142,6 +142,14 @@ header{position:absolute;left:0;right:0;top:0;padding:var(--top) var(--gutter) 0
 #scale line.mj{stroke-width:1.5}
 #scale text{fill:var(--paper);font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-anchor:middle;opacity:.6}
 .time #scale{opacity:0}
+/* cents grid: one cell = 5¢, so how far off you are can be counted at a glance */
+#grid{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:opacity .3s}
+#grid .gl{stroke:var(--paper);stroke-width:1;opacity:.08}
+#grid .gl.m{opacity:.16}
+#grid .gl.mj{opacity:.28}
+#grid #band{fill:var(--paper);opacity:0;transition:opacity .25s}
+.listening #grid #band.on{opacity:.16}
+.time #grid{opacity:0}
 
 .readout{position:absolute;left:0;right:0;top:calc(var(--cy) + var(--d) / 2 + 28px);text-align:center}
 .big{font-weight:800;font-size:clamp(64px,min(24vw,13svh),150px);line-height:.86;letter-spacing:-.04em;display:inline-flex;align-items:flex-start;justify-content:center;min-height:.86em;
@@ -249,6 +257,7 @@ header{position:absolute;left:0;right:0;top:0;padding:var(--top) var(--gutter) 0
 
 
 <div class="ui">
+  <svg id="grid" aria-hidden="true"></svg>
   <canvas id="rings" aria-hidden="true"></canvas>
   <div id="strobe" aria-hidden="true"></div>
   <header>

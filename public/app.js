@@ -109,7 +109,38 @@ function drawScale() {
   out += '<text x="' + cx + '" y="9">0</text>';
   svg.innerHTML = out;
 }
-addEventListener('resize', () => { W = innerWidth; drawScale(); });
+// grid behind the disc: columns are 5¢ apart, rows match, the disc and readout stay clear
+let band = null, gridTop = 0, gridBot = 0;
+function drawGrid() {
+  const svg = $('#grid'); if (!svg) return;
+  const R = seamRange(), cx = W / 2, s = R / 10;
+  const sc = $('#scale').getBoundingClientRect(), disp = $('#display').getBoundingClientRect(), disc = $('#disc').getBoundingClientRect();
+  const ctl = document.querySelector('.controls').getBoundingClientRect();
+  gridTop = sc.bottom + 6; gridBot = Math.max(disp.bottom + s, ctl.top - 18);
+  gridBot = gridTop + Math.floor((gridBot - gridTop) / s) * s; // end on a whole row
+  const r = disc.width / 2 + 3, dcx = disc.left + disc.width / 2, dcy = disc.top + disc.height / 2;
+  let out = '<defs><mask id="gm"><rect x="0" y="0" width="' + W + '" height="' + innerHeight + '" fill="#fff"/>' +
+    '<circle cx="' + dcx.toFixed(1) + '" cy="' + dcy.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#000"/>' +
+    '<rect x="' + (disp.left - 3).toFixed(1) + '" y="' + (disp.top - 3).toFixed(1) + '" width="' + (disp.width + 6).toFixed(1) + '" height="' + (disp.height + 6).toFixed(1) + '" rx="26" fill="#000"/></mask></defs><g mask="url(#gm)">';
+  for (let c = -50; c <= 50; c += 5) {
+    if (c === 0) continue;
+    const x = (cx + (c / 50) * R).toFixed(1), cls = c % 25 === 0 ? 'gl mj' : c % 10 === 0 ? 'gl m' : 'gl';
+    out += '<line class="' + cls + '" x1="' + x + '" x2="' + x + '" y1="' + gridTop.toFixed(1) + '" y2="' + gridBot.toFixed(1) + '"/>';
+  }
+  for (let y = gridTop + s; y < gridBot - 1; y += s)
+    out += '<line class="gl" x1="' + (cx - R).toFixed(1) + '" x2="' + (cx + R).toFixed(1) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>';
+  out += '<rect id="band" x="' + cx + '" y="' + gridTop.toFixed(1) + '" width="0" height="' + (gridBot - gridTop).toFixed(1) + '"/></g>';
+  svg.innerHTML = out;
+  band = $('#band');
+}
+function drawBand(x, on) {
+  if (!band) return;
+  const cx = W / 2;
+  band.setAttribute('x', Math.min(cx, cx + x).toFixed(1));
+  band.setAttribute('width', Math.abs(x).toFixed(1));
+  band.classList.toggle('on', on);
+}
+addEventListener('resize', () => { W = innerWidth; drawScale(); drawGrid(); });
 function drawSeam(x) { light.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)'; }
 
 /* ---------------- message ---------------- */
@@ -535,6 +566,7 @@ function setMode(m) {
   $('#p-time').hidden = $('#time-read').hidden = m !== 'time';
   body.classList.toggle('tune', m === 'tune'); body.classList.toggle('time', m === 'time');
   seamTarget = 0;
+  if (m === 'tune') requestAnimationFrame(drawGrid);
   if (m === 'time') {
     stopListening();
     body.classList.remove('idle');
@@ -610,6 +642,7 @@ function frame(now) {
   }
   drawSeam(seam);
   const heard = listening && lastHeard && now - lastHeard < 600;
+  drawBand(seam, !!heard && !inTune && Math.abs(seam) > 1);
   strobe.classList.toggle('on', !!heard);
   strobe.classList.toggle('near', !!heard && Math.abs(shownCents) <= 5);
   if (heard && !reduced.matches) { strobeX += shownCents * 3.2 * dt; strobe.style.backgroundPositionX = strobeX.toFixed(1) + 'px'; }
@@ -621,6 +654,7 @@ function frame(now) {
 /* ================= boot ================= */
 sheet.inert = true;
 drawScale();
+requestAnimationFrame(() => requestAnimationFrame(drawGrid));
 sizeRings();
 setTuning(tuning);
 setA4(A4);
