@@ -115,16 +115,15 @@ let band = null, bedge = null, rfill = null, gridTop = 0, gridBot = 0;
 function drawGrid() {
   const svg = $('#grid'), bl = $('#bandl'); if (!svg || !bl) return;
   const R = seamRange(), cx = W / 2, s = R / 10;
-  const sc = $('#scale').getBoundingClientRect(), disp = $('#display').getBoundingClientRect(), disc = $('#disc').getBoundingClientRect();
+  const sc = $('#scale').getBoundingClientRect(), disc = $('#disc').getBoundingClientRect();
   const ctl = document.querySelector('.controls').getBoundingClientRect(), st = $('#strobe').getBoundingClientRect();
-  gridTop = sc.bottom + 6; gridBot = Math.max(disp.bottom + s, ctl.top - 10);
+  gridTop = sc.bottom + 6; gridBot = Math.max(disc.bottom + s, ctl.top - 10);
   const H = gridBot - gridTop, f = Math.min(56, H * 0.12) / H;
   const fade = (id) => '<linearGradient id="' + id + '" x1="0" y1="' + gridTop.toFixed(1) + '" x2="0" y2="' + gridBot.toFixed(1) + '" gradientUnits="userSpaceOnUse">' +
     '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="' + f.toFixed(3) + '" stop-color="#fff"/><stop offset="' + (1 - f * 1.6).toFixed(3) + '" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>';
   const r = disc.width / 2 + 3, dcx = disc.left + disc.width / 2, dcy = disc.top + disc.height / 2;
   let out = '<defs>' + fade('gf') + '<mask id="gm" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + innerHeight + '"><rect x="0" y="' + gridTop.toFixed(1) + '" width="' + W + '" height="' + H.toFixed(1) + '" fill="url(#gf)"/>' +
-    '<circle cx="' + dcx.toFixed(1) + '" cy="' + dcy.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#000"/>' +
-    '<rect x="' + (disp.left - 3).toFixed(1) + '" y="' + (disp.top - 3).toFixed(1) + '" width="' + (disp.width + 6).toFixed(1) + '" height="' + (disp.height + 6).toFixed(1) + '" rx="24" fill="#000"/></mask></defs><g mask="url(#gm)">';
+    '<circle cx="' + dcx.toFixed(1) + '" cy="' + dcy.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#000"/>' + '</mask></defs><g mask="url(#gm)">';
   for (let c = -50; c <= 50; c += 5) {
     if (c === 0) continue;
     const x = (cx + (c / 50) * R).toFixed(1), cls = c % 25 === 0 ? 'gl mj' : c % 10 === 0 ? 'gl m' : 'gl';
@@ -226,7 +225,7 @@ async function startListening() {
 }
 function setBufferSize() {
   if (!analyser) return;
-  analyser.fftSize = (tuning.bass || Math.min.apply(null, tuning.notes.concat(99)) < 36) ? 8192 : 4096; // low strings need a longer window
+  analyser.fftSize = 8192; // a longer window holds low strings steady in a noisy room
   buf = new Float32Array(analyser.fftSize);
 }
 function stopListening() {
@@ -240,7 +239,7 @@ function stopListening() {
   inTune = false;
   $('#dot').setAttribute('aria-label', 'Start listening');
   noteEl.innerHTML = '';
-  tsub.innerHTML = '<span class="hint">Tap the red dot to listen</span>';
+  tsub.innerHTML = '<span class="hint">Tap to listen</span>';
   seamTarget = 0;
   markString(-1);
   wakeUpdate();
@@ -282,7 +281,7 @@ function analyse(now) {
     lastHeard = now;
     markString(sIdx);
     render(now);
-  } else if (lastHeard && now - lastHeard > 1400) {
+  } else if (lastHeard && now - lastHeard > 3000) {   // keep the last reading while the string rings out
     lastHeard = 0; curTarget = null; inTune = false;
     body.classList.remove('locked');
     noteEl.innerHTML = '';
@@ -313,12 +312,12 @@ function render(now) {
   noteEl.setAttribute('aria-label', nameOf(curTarget, flat) + octOf(curTarget));
   let line;
   if (a > 50) {
-    line = '<span>' + (c > 0 ? 'Tune down' : 'Tune up') + '</span><span class="dim">hearing ' + glyphs(nameOf(heardMidi, flat)) + octOf(heardMidi) + '</span>';
+    line = '<span>' + (c > 0 ? 'Tune down' : 'Tune up') + '</span><span class="dim">&nbsp;·&nbsp;hearing ' + glyphs(nameOf(heardMidi, flat)) + octOf(heardMidi) + '</span>';
   } else if (inTune) {
-    line = '<span>In tune</span><span class="dim">' + heardFreq.toFixed(1) + ' Hz</span>';
+    line = '<span>In tune</span><span class="dim">&nbsp;·&nbsp;' + heardFreq.toFixed(1) + ' Hz</span>';
   } else {
     const r = Math.round(c);
-    line = '<span>' + (r > 0 ? '+' : r < 0 ? '−' : '±') + Math.abs(r) + '¢ ' + (r > 0 ? 'sharp' : r < 0 ? 'flat' : '') + '</span><span class="dim">' + heardFreq.toFixed(1) + ' Hz</span>';
+    line = '<span>' + (r > 0 ? '+' : r < 0 ? '−' : '±') + Math.abs(r) + '¢ ' + (r > 0 ? 'sharp' : r < 0 ? 'flat' : '') + '</span><span class="dim">&nbsp;·&nbsp;' + heardFreq.toFixed(1) + ' Hz</span>';
   }
   tsub.innerHTML = line;
   const clamped = Math.max(-50, Math.min(50, c));
@@ -571,7 +570,7 @@ function setMode(m) {
   mode = m;
   $('#m-tune').setAttribute('aria-pressed', m === 'tune');
   $('#m-time').setAttribute('aria-pressed', m === 'time');
-  $('#p-tune').hidden = $('#tune-read').hidden = $('#display').hidden = m !== 'tune';
+  $('#p-tune').hidden = $('#display').hidden = m !== 'tune';
   $('#p-time').hidden = $('#time-read').hidden = m !== 'time';
   body.classList.toggle('tune', m === 'tune'); body.classList.toggle('time', m === 'time');
   seamTarget = 0;
@@ -652,6 +651,7 @@ function frame(now) {
   drawSeam(seam);
   const heard = listening && lastHeard && now - lastHeard < 600;
   drawBand(seam, !!heard && !inTune && Math.abs(seam) > 1);
+  body.classList.toggle('hearing', !!heard);
   strobe.classList.toggle('on', !!heard);
   strobe.classList.toggle('near', !!heard && Math.abs(shownCents) <= 5);
   if (heard && !reduced.matches) { strobeX += shownCents * 3.2 * dt; strobe.style.backgroundPositionX = strobeX.toFixed(1) + 'px'; }

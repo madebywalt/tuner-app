@@ -50,7 +50,7 @@
   --gutter:clamp(16px,4vw,40px);
   --top:max(18px,env(safe-area-inset-top));
   --bot:max(18px,env(safe-area-inset-bottom));
-  --d:min(54vw,28svh,300px);               /* the disc */
+  --d:min(78vw,40svh,340px);               /* the disc */
   --cy:calc(var(--top) + 96px + var(--d) / 2 + 1svh);
   --dt:calc(var(--cy) - var(--d) / 2);   /* disc top */
   --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
@@ -74,15 +74,19 @@ body{background-image:var(--grain)}
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
 #strobe.on{opacity:.5}
 #strobe.on.near{opacity:1}
-/* the display window: note and cents in a dark readout, like the window on a Braun radio.
-   It sits above the blended layer, so the letter stays whole wherever the seam is. */
-#display{position:fixed;z-index:3;left:50%;top:calc(var(--cy) + var(--d) / 2 + 26px);transform:translateX(-50%);
-  min-width:min(250px,70vw);padding:16px 26px 15px;border-radius:18px;background:var(--ink);color:var(--paper);text-align:center;
-  box-shadow:0 0 0 1px rgba(244,241,234,.16);pointer-events:none}
+/* the readout lives inside the circle, on the blended layer: the letter splits with the disc,
+   bone on the black half and black on the bone half. Sound made visible. */
+#display{position:absolute;inset:0;pointer-events:none}
 #display[hidden]{display:none}
-#display .big{min-height:.86em}
-#display .sub{margin-top:12px}
-.locked #display{box-shadow:0 0 0 1px rgba(232,71,58,.7)}
+#display .big{position:absolute;left:0;right:0;top:calc(var(--cy) - var(--d) * .33);height:calc(var(--d) * .42 * .86);font-size:calc(var(--d) * .42);min-height:0}
+#display .big sup{font-size:.35em}
+#display .big:not(:empty){padding-left:.24em} /* balances the octave so the letter itself sits on the centre line */
+#display .sub{position:absolute;left:0;right:0;top:calc(var(--cy) + var(--d) * .2);margin:0;font-size:11px;letter-spacing:.14em;gap:0;min-height:0}
+#display .sub .dim{opacity:1}
+#display .sub .hint{margin:0}
+/* at rest the big red dot is the centre; the hint sits just under it */
+.idle #display .big{visibility:hidden}
+.idle #display .sub{top:calc(var(--cy) + 50px)}
 #bloom{position:fixed;z-index:3;left:50%;top:var(--cy);width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid var(--signal);opacity:0;pointer-events:none}
 #bloom.go{animation:bloom .9s cubic-bezier(.15,.7,.25,1)}
 @keyframes bloom{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(7)}}
@@ -92,7 +96,7 @@ body{background-image:var(--grain)}
 @keyframes swap{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 #disc{position:fixed;z-index:1;left:50%;top:var(--cy);width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
   border-radius:50%;background:var(--paper);mix-blend-mode:difference;pointer-events:none}
-#ring{position:fixed;z-index:1;left:50%;top:var(--cy);width:calc(var(--d) * .62);height:calc(var(--d) * .62);margin:calc(var(--d) * -.31) 0 0 calc(var(--d) * -.31);
+#ring{position:fixed;z-index:1;left:50%;top:var(--cy);width:calc(var(--d) * .88);height:calc(var(--d) * .88);margin:calc(var(--d) * -.44) 0 0 calc(var(--d) * -.44);
   border-radius:50%;border:2px solid var(--paper);mix-blend-mode:difference;pointer-events:none;opacity:.0;transition:opacity .5s}
 .locked #ring{opacity:1}
 /* centre marks: where the seam wants to be */
@@ -103,15 +107,17 @@ body{background-image:var(--grain)}
 
 /* the red dot: start button, in-tune light, metronome pulse */
 #dot{position:fixed;z-index:4;left:50%;top:var(--cy);width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;
-  display:grid;place-items:center}
+  display:grid;place-items:center;transition:top .35s cubic-bezier(.2,.8,.2,1)}
 #dot::before{content:"";width:100%;height:100%;border-radius:50%;background:var(--signal);transform:scale(var(--s,1));
   transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;box-shadow:0 0 0 0 rgba(232,71,58,0)}
 #dot:focus-visible{outline:2px solid var(--signal);outline-offset:6px}
 .idle #dot::before{animation:breathe 2.4s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(.86)}50%{transform:scale(1)}}
-.listening #dot{--s:0}
-.listening.locked #dot{--s:.36}
-.listening.locked #dot::before{box-shadow:0 0 0 14px rgba(232,71,58,.18),0 0 40px 10px rgba(232,71,58,.35)}
+.listening #dot{--s:.18;top:calc(var(--cy) + var(--d) * .13)}
+.listening #dot::before{animation:wait 1.6s ease-in-out infinite}
+.listening.hearing #dot::before{animation:none}
+@keyframes wait{0%,100%{opacity:.35}50%{opacity:1}}
+.listening.locked #dot::before{box-shadow:0 0 0 8px rgba(232,71,58,.22),0 0 30px 10px rgba(232,71,58,.45)}
 .time #dot{--s:.5}
 .time.playing #dot{--s:var(--pulse,.22)}
 .time.playing #dot::before{transition:none}
@@ -209,7 +215,7 @@ header{position:absolute;left:0;right:0;top:0;padding:var(--top) var(--gutter) 0
 .bdots i.on{background:var(--paper)}
 .bpmzone{touch-action:none;cursor:ew-resize;min-width:2.1em}
 /* no note yet: a quiet bar holds the note's place, like a readout at rest, so the window never jumps */
-#display .big:empty::before{content:'';align-self:center;width:.34em;height:.05em;border-radius:.025em;background:currentColor;opacity:.32}
+#display .big:empty::before{content:'';align-self:center;width:.3em;height:.05em;border-radius:.025em;background:currentColor;opacity:.32}
 
 /* ---------- sheet ---------- */
 .scrim{position:fixed;inset:0;z-index:20;background:rgba(10,10,9,.55);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -240,7 +246,7 @@ header{position:absolute;left:0;right:0;top:0;padding:var(--top) var(--gutter) 0
   border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.35;font-family:system-ui,sans-serif;font-weight:600;display:none}
 #msg.on{display:block}
 
-@media (max-height:620px){ #display{top:calc(var(--cy) + var(--d) / 2 + 18px);padding:12px 20px 11px} :root{--tabh:48px;--d:min(44vw,21svh,300px);--cy:calc(var(--top) + 90px + var(--d) / 2)} .big{font-size:56px} .readout{top:calc(var(--cy) + var(--d) / 2 + 22px)} .sub{margin-top:10px} .str{height:60px} .tuning{height:36px} .controls{gap:6px} .tabs svg{width:20px;height:20px} }
+@media (max-height:620px){ :root{--tabh:48px;--d:min(44vw,21svh,300px);--cy:calc(var(--top) + 90px + var(--d) / 2)} .big{font-size:56px} .readout{top:calc(var(--cy) + var(--d) / 2 + 22px)} .sub{margin-top:10px} .str{height:60px} .tuning{height:36px} .controls{gap:6px} .tabs svg{width:20px;height:20px} }
 @media (min-width:900px){ :root{--d:min(30vw,36svh,320px)} }
 @media (max-height:560px) and (orientation:landscape){
   :root{--d:min(40svh,200px);--cy:calc(50svh)}
@@ -262,7 +268,6 @@ header{position:absolute;left:0;right:0;top:0;padding:var(--top) var(--gutter) 0
 <i id="bloom"></i>
 
 
-<svg id="bandl" aria-hidden="true"></svg>
 <svg id="rfl" aria-hidden="true"></svg>
 <div class="ui">
   <svg id="grid" aria-hidden="true"></svg>
@@ -273,6 +278,10 @@ header{position:absolute;left:0;right:0;top:0;padding:var(--top) var(--gutter) 0
   </header>
 
   <svg id="scale" aria-hidden="true"></svg>
+  <section id="display" aria-label="Tuner readout">
+    <div class="big" id="note" aria-label=""></div>
+    <div class="sub mono" id="tsub" aria-hidden="true"><span class="hint">Tap to listen</span></div>
+  </section>
   <span class="edge l" aria-hidden="true"><svg class="g" viewBox="0 0 10 16"><path d="M2.4 .4V15c3.4-1.6 6.4-3.6 6-6.2-.4-2.4-3.6-2.2-6-.2" stroke-width="1.9"/></svg></span><span class="edge r" aria-hidden="true"><svg class="g" viewBox="0 0 10 16"><path d="M3.6 2v13.4M6.6.8v13.4" stroke-width="1.5"/><path d="M1 6.6l8-1.8M1 11.2l8-1.8" stroke-width="2.3"/></svg></span>
 
   <section class="readout">
@@ -312,13 +321,8 @@ header{position:absolute;left:0;right:0;top:0;padding:var(--top) var(--gutter) 0
   </nav>
 </div>
 
+<svg id="bandl" aria-hidden="true"></svg>
 <button id="dot" aria-label="Start listening"></button>
-<section id="display" aria-label="Tuner readout">
-  <div id="tune-read">
-    <div class="big" id="note" aria-label=""></div>
-    <div class="sub mono" id="tsub" aria-hidden="true"><span class="hint">Tap the red dot to listen</span></div>
-  </div>
-</section>
 <div id="msg" role="alert"></div>
 <div id="say" class="sr" role="status" aria-live="polite"></div>
 
