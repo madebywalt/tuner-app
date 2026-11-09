@@ -24,14 +24,15 @@
 @font-face{font-family:'JetBrains Mono';font-weight:500;src:url(/fonts/jetbrains-mono-500.woff2) format('woff2')}
 html,body{margin:0;height:100%}
 body{background:linear-gradient(90deg,#161513 0 50%,#F4F1EA 50% 100%);font-family:'Outfit',system-ui,sans-serif;display:grid;place-items:center;text-align:center}
-main{mix-blend-mode:difference;color:#F4F1EA;padding:24px}
+main{mix-blend-mode:difference;color:#F4F1EA;padding:24px;display:flex;flex-direction:column;align-items:center}
+.monty{display:block;width:auto;height:min(46svh,400px);max-width:78vw;object-fit:contain;margin-bottom:8px}
 .m{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
-h1{font-size:clamp(44px,12vw,96px);line-height:.9;margin:18px 0 22px;letter-spacing:-.03em}
+h1{font-size:clamp(40px,10vw,84px);line-height:.9;margin:12px 0 20px;letter-spacing:-.03em}
 a{display:inline-flex;align-items:center;height:48px;padding:0 22px;border:1.5px solid #F4F1EA;border-radius:14px;color:inherit;text-decoration:none}
 a:focus-visible{outline:2px solid #F4F1EA;outline-offset:3px}
 </style>
 </head>
 <body>
-<main><p class="m">404</p><h1>Off the note.</h1><a class="m" href="/">Back to the tuner</a></main>
+<main><img class="monty" src="/monty-404-tuner.webp" width="705" height="853" alt="Monty wincing at a snapped guitar string, one hand cupped to his ear"><p class="m">404</p><h1>Off the note.</h1><a class="m" href="/">Back to the tuner</a></main>
 </body>
 </html>
