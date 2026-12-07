@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tuner.insonified.com/sitemap.xml
+Sitemap: https://tuner.madebywalt.com/sitemap.xml

@@ -1,7 +1,7 @@
 {
-  "name": "Insonified Tuner",
+  "name": "Tuner, made by Walt",
   "short_name": "Tuner",
-  "description": "Free guitar tuner and metronome from Insonified.",
+  "description": "Free guitar tuner and metronome made by Walt.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

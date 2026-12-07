@@ -1,5 +1,5 @@
 // Network first, cache as a fallback, so the tuner still opens with no signal.
-const CACHE = 'insonified-tuner-v2';
+const CACHE = 'tuner-v3';
 const SHELL = ['/', '/app.js', '/pitch.js', '/fonts/outfit-800.woff2', '/fonts/jetbrains-mono-500.woff2', '/favicon.svg', '/apple-touch-icon.png', '/manifest.webmanifest', '/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
