@@ -8,9 +8,8 @@
     "directory": "./public",
     "not_found_handling": "404-page"
   },
-  // tuner.madebywalt.com is the new home (Made by Walt); tuner.insonified.com forwards there once the page carries the new name
+  // tuner.madebywalt.com is the new home (Made by Walt); tuner.insonified.com forwards here (walt-landing/redirects/tuner-insonified)
   "routes": [
-    { "pattern": "tuner.insonified.com", "custom_domain": true },
     { "pattern": "tuner.madebywalt.com", "custom_domain": true }
   ]
 }
