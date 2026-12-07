@@ -1,4 +1,4 @@
-// Insonified Tuner: free tuner + metronome web app (static, no build step)
+// Tuner, made by Walt: free tuner + metronome web app (static, no build step)
 {
   "name": "tuner-app",
   "compatibility_date": "2026-10-01",
@@ -8,7 +8,7 @@
     "directory": "./public",
     "not_found_handling": "404-page"
   },
-  // tuner.madebywalt.com is the new home (Made by Walt); tuner.insonified.com forwards here (walt-landing/redirects/tuner-insonified)
+  // tuner.madebywalt.com is the home; the old tuner.insonified.com address forwards here
   "routes": [
     { "pattern": "tuner.madebywalt.com", "custom_domain": true }
   ]
